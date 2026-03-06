@@ -1,0 +1,154 @@
+openapi: 3.0.3
+
+info:
+  title: Delivery API
+  description: API to manage deliveries
+  version: 1.0.0
+
+servers:
+  - url: https://localhost:8080/deliveries/v1
+    description: Local Development
+
+paths:
+  /deliveries:
+    post:
+      operationId: createDelivery
+      description: Create a new delivery
+      tags:
+        - deliveries
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              $ref: "#/components/schemas/CreateDeliveryRequest"
+      responses:
+        '200':
+          description: created
+          content:
+            'application/json; charset=UTF-8':
+              schema:
+                $ref: "#/components/schemas/CreateDeliveryResponse"
+        '400':
+          $ref: "#/components/responses/400"
+        '500':
+          $ref: "#/components/responses/500"
+  /deliveries/invoice:
+    post:
+      operationId: sendInvoices
+      description: send invoices to customers
+      tags:
+        - invoices
+      requestBody:
+        required: true
+        content:
+          'application/json':
+            schema:
+              properties:
+                deliveryIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '200':
+          description: invoices were sent
+          content:
+            'application/json; charset=UTF-8':
+              schema:
+                $ref: "#/components/schemas/SendInvoicesResponse"
+        '400':
+          $ref: "#/components/responses/400"
+        '500':
+          $ref: "#/components/responses/500"
+  /deliveries/business-summary:
+    get:
+      operationId: getBusinessSummary
+      description: returns business summary of yesterday's deliveries
+      tags:
+        - analytics
+      responses:
+        '200':
+          description: Business summary of deliveries
+          content:
+            'application/json; charset=UTF-8':
+              schema:
+                $ref: "#/components/schemas/BusinessSummary"
+        '400':
+          $ref: "#/components/responses/400"
+        '500':
+          $ref: "#/components/responses/500"
+components:
+  schemas:
+    CreateDeliveryRequest:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+        address:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - IN_PROGRESS
+            - DELIVERED
+    CreateDeliveryResponse:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/CreateDeliveryRequest"
+      properties:
+        id:
+          type: string
+          format: uuid
+        finishedAt:
+          type: string
+          format: date-time
+    SendInvoicesResponse:
+      type: array
+      items:
+        type: object
+        properties:
+          deliveryId:
+            type: string
+            format: uuid
+          invoiceId:
+            type: string
+            format: uuid
+    BusinessSummary:
+      type: object
+      properties:
+        deliveries:
+          type: integer
+        averageMinutesBetweenDeliveryStart:
+          type: integer
+    DeliveryServiceError:
+      type: object
+      properties:
+        errorCode:
+          type: string
+        messages:
+          type: array
+          items:
+            type: string
+  responses:
+    '400':
+      description: Bad Request
+      content:
+        'application/json; charset=UTF-8':
+          schema:
+            $ref: '#/components/schemas/DeliveryServiceError'
+    '404':
+      description: Not Found
+      content:
+        'application/json; charset=UTF-8':
+          schema:
+            $ref: '#/components/schemas/DeliveryServiceError'
+    '500':
+      description: Internal Server Error
+      content:
+        'application/json; charset=UTF-8':
+          schema:
+            $ref: '#/components/schemas/DeliveryServiceError'

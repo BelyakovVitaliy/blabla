@@ -1,5 +1,9 @@
 spring:
   application:
     name: backend-assignment
+  datasource:
+    url: "http://localhost:5432"
+    username: postgres
+    password: postgres
 
 invoice-service.url: "http://localhost:8000"
