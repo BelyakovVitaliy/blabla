@@ -150,7 +150,17 @@ A mock API is exposed on port `8000` which is defined in the [docker-compose fil
 - [A docker-compose file](./docker-compose.yml) already exists that builds and runs the application. Run this to make the [mock API](#mock-api) and database (that you add yourself) available. You can use the following command `docker-compose up --build`
 
 ## To-do and considerations
-- ...
+- Due to lack of time I didn't complete all component tests
+- Unit tests contain a lot of boilerplate code, which can be refactored
+- I guess authorization is out of scope
+- Production-ready code should also log endpoint execution duration for better observability
+- Design of send invoice endpoint doesn't comply with production-ready solution, as it doesn't provide enough information in case if something went wrong. And also it's not reliable.
+- The app will roll out liquibase scripts every time it starts. Db modification should not be responsibility of the app. Also liquibase will insert some test data, which is not needed on production 
+- pom.xml should be refactored
+- feign client doesn't have configured retry mechanism
+- I would revisit logging
+- It's better to have an Api spec in separate artifact 
+- I haven't configured proper error handling, so the service won't reply with 500 in case of expected error
 
 ## Sending in the assignment
 - We expect a docker compose file that we can run with `docker-compose up` which should start up a functional application at port 8080 (including dependencies like a database).

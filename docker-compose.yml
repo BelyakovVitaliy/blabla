@@ -10,6 +10,7 @@ services:
     entrypoint: ["/docker-entrypoint.sh", "--port=8000"]
   database:
     image: "postgres:16"
+    container_name: "postgres"
     environment:
       POSTGRES_DB: delivery
       POSTGRES_USER: postgres
@@ -22,7 +23,11 @@ services:
       dockerfile: Dockerfile
     environment:
       - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/delivery
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
     ports:
       - "8080:8080"
     depends_on:
       - mock-api
+      - database

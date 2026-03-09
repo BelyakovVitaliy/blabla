@@ -1,8 +1,12 @@
 spring:
   application:
     name: backend-assignment
+  liquibase:
+    enabled: true
+    change-log: classpath:liquibase/changelog.xml
+    contexts: "testData"
   datasource:
-    url: "http://localhost:5432"
+    url: "jdbc:postgresql://localhost:5432/delivery"
     username: postgres
     password: postgres
 
